@@ -27,8 +27,22 @@ def janken_play():
     # <input type="radio" ... name="hand">
     hand = request.form.get("hand", None)
 
+    # チェックが入っているときだけ "on" が入り、外れていると None になる
+    is_settai = request.form.get("is_settai")
+
     # リストの中からランダムに選ぶ
     cpu = random.choice(["rock", "scissor", "paper"])
+
+    # 接待モード：必ずCPUが負ける
+    if is_settai:
+        if hand is None:
+            hand = "rock"  # 後出しでもグーを出したことにする
+        if hand == "rock":
+            cpu = "scissor"
+        elif hand == "scissor":
+            cpu = "paper"
+        elif hand == "paper":
+            cpu = "rock"
 
     # じゃんけん処理
     if hand == cpu:
