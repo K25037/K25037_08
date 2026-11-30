@@ -42,3 +42,4 @@ section { display: flex; justify-content: center; align-items: flex-end; }
 figure { margin: 1rem 2rem; }
 figure figcaption { text-align: center; }
 main h2 { text-align: center; }
+main h2.win { color: red; }
