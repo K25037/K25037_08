@@ -1,5 +1,6 @@
 from flask import Flask, request, render_template
 import random  # ランダムデータ作成のためのライブラリ
+from datetime import datetime  # 占いの日付計算に使う
 
 app = Flask(__name__)
 
@@ -44,9 +45,6 @@ def janken_play():
         elif hand == "paper":
             cpu = "rock"
 
-    # 勝ったときだけ True にする（赤文字の表示に使う）
-    is_win = False
-
     # じゃんけん処理
     if hand == cpu:
         result_message = "あいこ"
@@ -54,25 +52,65 @@ def janken_play():
         if hand == "rock":
             if cpu == "scissor":
                 result_message = "{} の勝ち".format(name)
-                is_win = True
             else:
                 result_message = "{} の負け".format(name)
         elif hand == "scissor":
             if cpu == "paper":
                 result_message = "{} の勝ち".format(name)
-                is_win = True
             else:
                 result_message = "{} の負け".format(name)
         elif hand == "paper":
             if cpu == "rock":
                 result_message = "{} の勝ち".format(name)
-                is_win = True
             else:
                 result_message = "{} の負け".format(name)
         else:
             result_message = "後出しはダメです。"
 
-    return render_template('janken_play.html', result_message=result_message, name=name, hand=hand, cpu=cpu, is_win=is_win)
+    return render_template('janken_play.html', result_message=result_message, name=name, hand=hand, cpu=cpu)
+
+
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 占い結果（1〜5）ごとのメッセージ
+URANAI_MESSAGES = {
+    5: "最高の一日になります！何事もうまくいくでしょう。",
+    4: "良いことがありそうです。積極的に行動しましょう。",
+    3: "平穏な一日です。いつも通りのペースを大切に。",
+    2: "少し注意が必要な日です。忘れ物に気をつけましょう。",
+    1: "今日は無理をせず、ゆっくり休むのが吉です。",
+}
+
+
+# 5. 占いデータ送信先と占い結果表示画面
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    name = request.form.get("name", "").strip()
+    birthday_str = request.form.get("birthday", "").strip()
+
+    # 入力不備のチェック（名前が空、生年月日が空、または日付に変換できない）
+    try:
+        birth_int = int(datetime.strptime(birthday_str, "%Y-%m-%d").strftime("%Y%m%d"))
+    except ValueError:
+        birth_int = None
+
+    if not name or birth_int is None:
+        return render_template('uranai_play.html', name=name, rank=1,
+                               message="入力不備で占えませんでした", is_error=True)
+
+    # 占い計算
+    today_int = int(datetime.now().strftime("%Y%m%d"))
+    results_table = [5, 1, 3, 2, 4]
+    diff = abs(today_int - birth_int)
+    index = (diff * len(name)) % 5
+    rank = results_table[index]
+
+    return render_template('uranai_play.html', name=name, rank=rank,
+                           message=URANAI_MESSAGES[rank], is_error=False)
 
 
 if __name__ == '__main__':
