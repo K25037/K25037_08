@@ -4,11 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>占い結果</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='uranai.css') }}">
 </head>
 <body>
   <main>
     <h1>占い結果</h1>
-    <p>{{ name }} さんの占い結果は準備中です。</p>
+    {% if not is_error %}
+    <p class="who">{{ name }} さんの今日の運勢</p>
+    {% endif %}
+    <p class="stars rank{{ rank }}">{{ "★" * rank }}{{ "☆" * (5 - rank) }}</p>
+    <p class="rank_text">運勢 {{ rank }} / 5</p>
+    <p class="message{% if is_error %} error{% endif %}">{{ message }}</p>
     <button type="button" onclick="window.history.back(); return false;">戻る</button>
   </main>
 </body>
