@@ -74,6 +74,17 @@ def janken_play():
 
     return render_template('janken_play.html', result_message=result_message, name=name, hand=hand, cpu=cpu, is_win=is_win)
 
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 5. 占いデータ送信先と占い結果表示画面
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    name = request.form.get("name", "").strip()
+    return render_template('uranai_play.html', name=name)
 
 if __name__ == '__main__':
     app.run(host="0.0.0.0", port=8348, debug=True)
